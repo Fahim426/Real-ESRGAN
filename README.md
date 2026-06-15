@@ -1,272 +1,346 @@
-<p align="center">
-  <img src="assets/realesrgan_logo.png" height=120>
-</p>
+# Real-ESRGAN — Medical X-Ray Super-Resolution
 
-## <div align="center"><b><a href="README.md">English</a> | <a href="README_CN.md">简体中文</a></b></div>
-
-<div align="center">
-
-👀[**Demos**](#-demos-videos) **|** 🚩[**Updates**](#-updates) **|** ⚡[**Usage**](#-quick-inference) **|** 🏰[**Model Zoo**](docs/model_zoo.md) **|** 🔧[Install](#-dependencies-and-installation)  **|** 💻[Train](docs/Training.md) **|** ❓[FAQ](docs/FAQ.md) **|** 🎨[Contribution](docs/CONTRIBUTING.md)
-
-[![download](https://img.shields.io/github/downloads/xinntao/Real-ESRGAN/total.svg)](https://github.com/xinntao/Real-ESRGAN/releases)
-[![PyPI](https://img.shields.io/pypi/v/realesrgan)](https://pypi.org/project/realesrgan/)
-[![Open issue](https://img.shields.io/github/issues/xinntao/Real-ESRGAN)](https://github.com/xinntao/Real-ESRGAN/issues)
-[![Closed issue](https://img.shields.io/github/issues-closed/xinntao/Real-ESRGAN)](https://github.com/xinntao/Real-ESRGAN/issues)
-[![LICENSE](https://img.shields.io/github/license/xinntao/Real-ESRGAN.svg)](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE)
-[![python lint](https://github.com/xinntao/Real-ESRGAN/actions/workflows/pylint.yml/badge.svg)](https://github.com/xinntao/Real-ESRGAN/blob/master/.github/workflows/pylint.yml)
-[![Publish-pip](https://github.com/xinntao/Real-ESRGAN/actions/workflows/publish-pip.yml/badge.svg)](https://github.com/xinntao/Real-ESRGAN/blob/master/.github/workflows/publish-pip.yml)
-
-</div>
-
-🔥 **AnimeVideo-v3 model (动漫视频小模型)**. Please see [[*anime video models*](docs/anime_video_model.md)] and [[*comparisons*](docs/anime_comparisons.md)]<br>
-🔥 **RealESRGAN_x4plus_anime_6B** for anime images **(动漫插图模型)**. Please see [[*anime_model*](docs/anime_model.md)]
-
-<!-- 1. You can try in our website: [ARC Demo](https://arc.tencent.com/en/ai-demos/imgRestore) (now only support RealESRGAN_x4plus_anime_6B) -->
-1. :boom: **Update** online Replicate demo: [![Replicate](https://img.shields.io/static/v1?label=Demo&message=Replicate&color=blue)](https://replicate.com/xinntao/realesrgan)
-1. Online Colab demo for Real-ESRGAN: [![Colab](https://img.shields.io/static/v1?label=Demo&message=Colab&color=orange)](https://colab.research.google.com/drive/1k2Zod6kSHEvraybHl50Lys0LerhyTMCo?usp=sharing) **|** Online Colab demo for for Real-ESRGAN (**anime videos**): [![Colab](https://img.shields.io/static/v1?label=Demo&message=Colab&color=orange)](https://colab.research.google.com/drive/1yNl9ORUxxlL4N0keJa2SEPB61imPQd1B?usp=sharing)
-1. Portable [Windows](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip) / [Linux](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip) / [MacOS](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-macos.zip) **executable files for Intel/AMD/Nvidia GPU**. You can find more information [here](#portable-executable-files-ncnn). The ncnn implementation is in [Real-ESRGAN-ncnn-vulkan](https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan)
-<!-- 1. You can watch enhanced animations in [Tencent Video](https://v.qq.com/s/topic/v_child/render/fC4iyCAM.html). 欢迎观看[腾讯视频动漫修复](https://v.qq.com/s/topic/v_child/render/fC4iyCAM.html) -->
-
-Real-ESRGAN aims at developing **Practical Algorithms for General Image/Video Restoration**.<br>
-We extend the powerful ESRGAN to a practical restoration application (namely, Real-ESRGAN), which is trained with pure synthetic data.
-
-🌌 Thanks for your valuable feedbacks/suggestions. All the feedbacks are updated in [feedback.md](docs/feedback.md).
+> A customized fork of [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) extended with a **Medical Imaging Project** that fine-tunes the model on chest X-ray data for 4× super-resolution enhancement.
 
 ---
 
-If Real-ESRGAN is helpful, please help to ⭐ this repo or recommend it to your friends 😊 <br>
-Other recommended projects:<br>
-▶️ [GFPGAN](https://github.com/TencentARC/GFPGAN): A practical algorithm for real-world face restoration <br>
-▶️ [BasicSR](https://github.com/xinntao/BasicSR): An open-source image and video restoration toolbox<br>
-▶️ [facexlib](https://github.com/xinntao/facexlib): A collection that provides useful face-relation functions.<br>
-▶️ [HandyView](https://github.com/xinntao/HandyView): A PyQt5-based image viewer that is handy for view and comparison <br>
-▶️ [HandyFigure](https://github.com/xinntao/HandyFigure): Open source of paper figures <br>
+## Table of Contents
+
+1. [Project Overview](#project-overview)
+2. [Repository Structure](#repository-structure)
+3. [Medical Imaging Project](#medical-imaging-project)
+   - [Web App (Flask)](#web-app-flask)
+   - [Utility Scripts](#utility-scripts)
+   - [Dataset](#dataset)
+4. [Core Real-ESRGAN Library](#core-real-esrgan-library)
+5. [Installation](#installation)
+6. [Usage](#usage)
+   - [Run the Web App](#run-the-web-app)
+   - [Batch Enhance Images](#batch-enhance-images)
+   - [Evaluate Noise Robustness](#evaluate-noise-robustness)
+   - [Plot PSNR / SSIM Bar Graphs](#plot-psnr--ssim-bar-graphs)
+7. [Training & Fine-Tuning](#training--fine-tuning)
+8. [Model Weights](#model-weights)
+9. [Evaluation Metrics](#evaluation-metrics)
+10. [Dependencies](#dependencies)
+11. [License](#license)
 
 ---
 
-### 📖 Real-ESRGAN: Training Real-World Blind Super-Resolution with Pure Synthetic Data
+## Project Overview
 
-> [[Paper](https://arxiv.org/abs/2107.10833)] &emsp; [[YouTube Video](https://www.youtube.com/watch?v=fxHWoDSSvSc)] &emsp; [[B站讲解](https://www.bilibili.com/video/BV1H34y1m7sS/)] &emsp; [[Poster](https://xinntao.github.io/projects/RealESRGAN_src/RealESRGAN_poster.pdf)] &emsp; [[PPT slides](https://docs.google.com/presentation/d/1QtW6Iy8rm8rGLsJ0Ldti6kP-7Qyzy6XL/edit?usp=sharing&ouid=109799856763657548160&rtpof=true&sd=true)]<br>
-> [Xintao Wang](https://xinntao.github.io/), Liangbin Xie, [Chao Dong](https://scholar.google.com.hk/citations?user=OSDCB0UAAAAJ), [Ying Shan](https://scholar.google.com/citations?user=4oXBp9UAAAAJ&hl=en) <br>
-> [Tencent ARC Lab](https://arc.tencent.com/en/ai-demos/imgRestore); Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences
+This repository extends the original Real-ESRGAN framework with a **medical imaging pipeline** specifically designed for chest X-ray enhancement. The key additions are:
 
-<p align="center">
-  <img src="assets/teaser.jpg">
-</p>
-
----
-
-<!---------------------------------- Updates --------------------------->
-## 🚩 Updates
-
-- ✅ Add the **realesr-general-x4v3** model - a tiny small model for general scenes. It also supports the **-dn** option to balance the noise (avoiding over-smooth results). **-dn** is short for denoising strength.
-- ✅ Update the **RealESRGAN AnimeVideo-v3** model. Please see [anime video models](docs/anime_video_model.md) and [comparisons](docs/anime_comparisons.md) for more details.
-- ✅ Add small models for anime videos. More details are in [anime video models](docs/anime_video_model.md).
-- ✅ Add the ncnn implementation [Real-ESRGAN-ncnn-vulkan](https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan).
-- ✅ Add [*RealESRGAN_x4plus_anime_6B.pth*](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth), which is optimized for **anime** images with much smaller model size. More details and comparisons with [waifu2x](https://github.com/nihui/waifu2x-ncnn-vulkan) are in [**anime_model.md**](docs/anime_model.md)
-- ✅ Support finetuning on your own data or paired data (*i.e.*, finetuning ESRGAN). See [here](docs/Training.md#Finetune-Real-ESRGAN-on-your-own-dataset)
-- ✅ Integrate [GFPGAN](https://github.com/TencentARC/GFPGAN) to support **face enhancement**.
-- ✅ Integrated to [Huggingface Spaces](https://huggingface.co/spaces) with [Gradio](https://github.com/gradio-app/gradio). See [Gradio Web Demo](https://huggingface.co/spaces/akhaliq/Real-ESRGAN). Thanks [@AK391](https://github.com/AK391)
-- ✅ Support arbitrary scale with `--outscale` (It actually further resizes outputs with `LANCZOS4`). Add *RealESRGAN_x2plus.pth* model.
-- ✅ [The inference code](inference_realesrgan.py) supports: 1) **tile** options; 2) images with **alpha channel**; 3) **gray** images; 4) **16-bit** images.
-- ✅ The training codes have been released. A detailed guide can be found in [Training.md](docs/Training.md).
+| Component | Description |
+|-----------|-------------|
+| `Medical_Imaging_Project/` | Flask web app for uploading and enhancing X-ray images |
+| `enhance.py` | Standalone script to enhance a single X-ray with PSNR/SSIM evaluation |
+| `noise.py` | Noise robustness evaluation across different Gaussian noise levels |
+| `graph.py` | Bar graph generator for comparing before/after PSNR and SSIM |
+| `dataset/` | Low-resolution and high-resolution chest X-ray pairs (1 000+ images) |
+| `weights/Medical_ESRGAN.pth` | Fine-tuned model checkpoint (~64 MB) |
 
 ---
 
-<!---------------------------------- Demo videos --------------------------->
-## 👀 Demos Videos
+## Repository Structure
 
-#### Bilibili
-
-- [大闹天宫片段](https://www.bilibili.com/video/BV1ja41117zb)
-- [Anime dance cut 动漫魔性舞蹈](https://www.bilibili.com/video/BV1wY4y1L7hT/)
-- [海贼王片段](https://www.bilibili.com/video/BV1i3411L7Gy/)
-
-#### YouTube
-
-## 🔧 Dependencies and Installation
-
-- Python >= 3.7 (Recommend to use [Anaconda](https://www.anaconda.com/download/#linux) or [Miniconda](https://docs.conda.io/en/latest/miniconda.html))
-- [PyTorch >= 1.7](https://pytorch.org/)
-
-### Installation
-
-1. Clone repo
-
-    ```bash
-    git clone https://github.com/xinntao/Real-ESRGAN.git
-    cd Real-ESRGAN
-    ```
-
-1. Install dependent packages
-
-    ```bash
-    # Install basicsr - https://github.com/xinntao/BasicSR
-    # We use BasicSR for both training and inference
-    pip install basicsr
-    # facexlib and gfpgan are for face enhancement
-    pip install facexlib
-    pip install gfpgan
-    pip install -r requirements.txt
-    python setup.py develop
-    ```
+```
+Real-ESRGAN/
+├── Medical_Imaging_Project/          # Flask web application
+│   ├── app.py                        # Main Flask app entry point
+│   ├── templates/
+│   │   ├── index.html                # Upload form
+│   │   └── result.html               # Enhancement result page
+│   ├── static/css/                   # Stylesheet assets
+│   ├── uploads/                      # Runtime: uploaded images (auto-created)
+│   ├── enhanced/                     # Runtime: enhanced outputs (auto-created)
+│   └── weights/
+│       └── Medical_ESRGAN.pth        # Fine-tuned model weights
+│
+├── realesrgan/                       # Core library (installable Python package)
+│   ├── __init__.py
+│   ├── utils.py                      # RealESRGANer inference class
+│   ├── train.py                      # Training entry point
+│   ├── version.py
+│   ├── archs/
+│   │   ├── discriminator_arch.py     # VGG-style discriminator
+│   │   └── srvgg_arch.py             # Compact SRVGGNet architecture
+│   ├── data/
+│   │   ├── realesrgan_dataset.py     # Unpaired degradation dataset
+│   │   └── realesrgan_paired_dataset.py  # Paired HR/LR dataset
+│   └── models/
+│       ├── realesrgan_model.py       # Full GAN training model
+│       └── realesrnet_model.py       # Simplified SRNet training model
+│
+├── dataset/
+│   ├── Low_Resolution_XRays/         # 1 392 low-res chest X-ray PNGs
+│   ├── High_Resolution_XRays/        # 1 392 high-res chest X-ray PNGs
+│   └── Enhanced_XRays/               # Output directory for enhanced results
+│
+├── weights/
+│   ├── Medical_ESRGAN.pth            # Fine-tuned medical checkpoint
+│   └── README.md                     # Instructions for downloading weights
+│
+├── options/                          # YAML training configuration files
+│   ├── train_realesrgan_x4plus.yml
+│   ├── train_realesrgan_x2plus.yml
+│   ├── train_realesrnet_x4plus.yml
+│   ├── train_realesrnet_x2plus.yml
+│   ├── finetune_realesrgan_x4plus.yml
+│   └── finetune_realesrgan_x4plus_pairdata.yml
+│
+├── scripts/                          # Data preparation utilities
+│   ├── extract_subimages.py          # Crop images into sub-patches
+│   ├── generate_meta_info.py         # Generate meta-info text files
+│   ├── generate_meta_info_pairdata.py
+│   ├── generate_multiscale_DF2K.py   # Multi-scale DF2K dataset generation
+│   └── pytorch2onnx.py               # Export model to ONNX format
+│
+├── tests/                            # Unit tests
+│   ├── test_dataset.py
+│   ├── test_discriminator_arch.py
+│   ├── test_model.py
+│   └── test_utils.py
+│
+├── docs/                             # Extended documentation
+│   ├── Training.md / Training_CN.md
+│   ├── FAQ.md
+│   ├── CONTRIBUTING.md
+│   ├── model_zoo.md
+│   ├── anime_model.md
+│   ├── anime_video_model.md
+│   ├── anime_comparisons.md / _CN.md
+│   ├── feedback.md
+│   └── ncnn_conversion.md
+│
+├── inputs/                           # Sample test images for inference
+├── output/                           # Inference results directory
+├── assets/                           # Logo and teaser images
+│
+├── enhance.py                        # Single-image enhancement + metrics
+├── graph.py                          # PSNR/SSIM bar graph plotter
+├── noise.py                          # Noise robustness evaluation
+├── inference_realesrgan.py           # Original inference script (images)
+├── inference_realesrgan_video.py     # Original inference script (video)
+├── cog_predict.py                    # Replicate/Cog prediction interface
+├── requirements.txt
+├── setup.py
+├── setup.cfg
+├── MANIFEST.in
+├── VERSION                           # 0.3.0
+├── LICENSE
+├── CODE_OF_CONDUCT.md
+└── README.md                         # This file
+```
 
 ---
 
-## ⚡ Quick Inference
+## Medical Imaging Project
 
-There are usually three ways to inference Real-ESRGAN.
+### Web App (Flask)
 
-1. [Online inference](#online-inference)
-1. [Portable executable files (NCNN)](#portable-executable-files-ncnn)
-1. [Python script](#python-script)
+`Medical_Imaging_Project/app.py` provides a minimal web interface for real-time X-ray enhancement.
 
-### Online inference
+**Pipeline per request:**
 
-1. You can try in our website: [ARC Demo](https://arc.tencent.com/en/ai-demos/imgRestore) (now only support RealESRGAN_x4plus_anime_6B)
-1. [Colab Demo](https://colab.research.google.com/drive/1k2Zod6kSHEvraybHl50Lys0LerhyTMCo?usp=sharing) for Real-ESRGAN **|** [Colab Demo](https://colab.research.google.com/drive/1yNl9ORUxxlL4N0keJa2SEPB61imPQd1B?usp=sharing) for Real-ESRGAN (**anime videos**).
+```
+Upload X-ray (grayscale PNG/JPG)
+   ↓
+Preprocess  →  GRAY → BGR conversion
+   ↓
+Real-ESRGAN enhance  →  4× upscale (outscale=4)
+   ↓
+Postprocess  →  BGR → GRAY, resize to 1024×1024
+   ↓
+Compute PSNR & SSIM
+   ↓
+Return enhanced image + metrics in result page
+```
 
-### Portable executable files (NCNN)
+**Routes:**
 
-You can download [Windows](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip) / [Linux](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip) / [MacOS](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-macos.zip) **executable files for Intel/AMD/Nvidia GPU**.
+| Route | Method | Description |
+|-------|---------|-------------|
+| `/` | GET / POST | Upload form; POST triggers enhancement |
+| `/download/<filename>` | GET | Download enhanced image |
 
-This executable file is **portable** and includes all the binaries and models required. No CUDA or PyTorch environment is needed.<br>
+### Utility Scripts
 
-You can simply run the following command (the Windows example, more information is in the README.md of each executable files):
+| Script | Purpose |
+|--------|---------|
+| `enhance.py` | Enhance a single X-ray; applies adaptive gamma correction, bilateral denoising, unsharp masking; prints PSNR & SSIM |
+| `noise.py` | Load model, inject Gaussian noise at levels σ ∈ {5,10,15,20,25,30}, enhance each, plot Noise Level vs PSNR/SSIM |
+| `graph.py` | Load paired low-res / enhanced images, compute PSNR (before & after) and SSIM, plot bar graph |
+
+### Dataset
+
+```
+dataset/
+├── Low_Resolution_XRays/   # 1 392 files  (avg ~28 KB each, ~256×256)
+├── High_Resolution_XRays/  # 1 392 files  (avg ~400 KB each, ~1024×1024)
+└── Enhanced_XRays/         # Output folder (initially empty)
+```
+
+Images follow the NIH Chest X-Ray naming convention: `XXXXXXXX_NNN.png`.
+
+---
+
+## Core Real-ESRGAN Library
+
+The `realesrgan/` package is an installable Python module built on [BasicSR](https://github.com/XPixelGroup/BasicSR).
+
+### Key Classes
+
+| Class / File | Description |
+|-------------|-------------|
+| `RealESRGANer` (`utils.py`) | Inference wrapper: loads model, handles tiling, pre/post-pad, half-precision |
+| `RealESRGANModel` (`models/realesrgan_model.py`) | Full GAN training: generator + discriminator + perceptual loss |
+| `RealESRNetModel` (`models/realesrnet_model.py`) | Simplified regression-only training |
+| `RealESRGANDataset` (`data/realesrgan_dataset.py`) | Unpaired dataset with on-the-fly blind degradation synthesis |
+| `RealESRGANPairedDataset` (`data/realesrgan_paired_dataset.py`) | Paired HR/LR dataset for fine-tuning |
+| `VGGStyleDiscriminator` (`archs/discriminator_arch.py`) | U-Net discriminator |
+| `SRVGGNetCompact` (`archs/srvgg_arch.py`) | Lightweight architecture for anime/compact models |
+
+---
+
+## Installation
 
 ```bash
-./realesrgan-ncnn-vulkan.exe -i input.jpg -o output.png -n model_name
+# Clone the repository
+git clone https://github.com/xinntao/Real-ESRGAN
+cd Real-ESRGAN
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Install the package in editable mode
+pip install -e .
+
+# Additional dependency for the medical web app
+pip install flask scikit-image
 ```
-
-We have provided five models:
-
-1. realesrgan-x4plus  (default)
-2. realesrnet-x4plus
-3. realesrgan-x4plus-anime (optimized for anime images, small model size)
-4. realesr-animevideov3 (animation video)
-
-You can use the `-n` argument for other models, for example, `./realesrgan-ncnn-vulkan.exe -i input.jpg -o output.png -n realesrnet-x4plus`
-
-#### Usage of portable executable files
-
-1. Please refer to [Real-ESRGAN-ncnn-vulkan](https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan#computer-usages) for more details.
-1. Note that it does not support all the functions (such as `outscale`) as the python script `inference_realesrgan.py`.
-
-```console
-Usage: realesrgan-ncnn-vulkan.exe -i infile -o outfile [options]...
-
-  -h                   show this help
-  -i input-path        input image path (jpg/png/webp) or directory
-  -o output-path       output image path (jpg/png/webp) or directory
-  -s scale             upscale ratio (can be 2, 3, 4. default=4)
-  -t tile-size         tile size (>=32/0=auto, default=0) can be 0,0,0 for multi-gpu
-  -m model-path        folder path to the pre-trained models. default=models
-  -n model-name        model name (default=realesr-animevideov3, can be realesr-animevideov3 | realesrgan-x4plus | realesrgan-x4plus-anime | realesrnet-x4plus)
-  -g gpu-id            gpu device to use (default=auto) can be 0,1,2 for multi-gpu
-  -j load:proc:save    thread count for load/proc/save (default=1:2:2) can be 1:2,2,2:2 for multi-gpu
-  -x                   enable tta mode"
-  -f format            output image format (jpg/png/webp, default=ext/png)
-  -v                   verbose output
-```
-
-Note that it may introduce block inconsistency (and also generate slightly different results from the PyTorch implementation), because this executable file first crops the input image into several tiles, and then processes them separately, finally stitches together.
-
-### Python script
-
-#### Usage of python script
-
-1. You can use X4 model for **arbitrary output size** with the argument `outscale`. The program will further perform cheap resize operation after the Real-ESRGAN output.
-
-```console
-Usage: python inference_realesrgan.py -n RealESRGAN_x4plus -i infile -o outfile [options]...
-
-A common command: python inference_realesrgan.py -n RealESRGAN_x4plus -i infile --outscale 3.5 --face_enhance
-
-  -h                   show this help
-  -i --input           Input image or folder. Default: inputs
-  -o --output          Output folder. Default: results
-  -n --model_name      Model name. Default: RealESRGAN_x4plus
-  -s, --outscale       The final upsampling scale of the image. Default: 4
-  --suffix             Suffix of the restored image. Default: out
-  -t, --tile           Tile size, 0 for no tile during testing. Default: 0
-  --face_enhance       Whether to use GFPGAN to enhance face. Default: False
-  --fp32               Use fp32 precision during inference. Default: fp16 (half precision).
-  --ext                Image extension. Options: auto | jpg | png, auto means using the same extension as inputs. Default: auto
-```
-
-#### Inference general images
-
-Download pre-trained models: [RealESRGAN_x4plus.pth](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth)
-
-```bash
-wget https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth -P weights
-```
-
-Inference!
-
-```bash
-python inference_realesrgan.py -n RealESRGAN_x4plus -i inputs --face_enhance
-```
-
-Results are in the `results` folder
-
-#### Inference anime images
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/xinntao/public-figures/master/Real-ESRGAN/cmp_realesrgan_anime_1.png">
-</p>
-
-Pre-trained models: [RealESRGAN_x4plus_anime_6B](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth)<br>
- More details and comparisons with [waifu2x](https://github.com/nihui/waifu2x-ncnn-vulkan) are in [**anime_model.md**](docs/anime_model.md)
-
-```bash
-# download model
-wget https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth -P weights
-# inference
-python inference_realesrgan.py -n RealESRGAN_x4plus_anime_6B -i inputs
-```
-
-Results are in the `results` folder
 
 ---
 
-## BibTeX
+## Usage
 
-    @InProceedings{wang2021realesrgan,
-        author    = {Xintao Wang and Liangbin Xie and Chao Dong and Ying Shan},
-        title     = {Real-ESRGAN: Training Real-World Blind Super-Resolution with Pure Synthetic Data},
-        booktitle = {International Conference on Computer Vision Workshops (ICCVW)},
-        date      = {2021}
-    }
+### Run the Web App
 
-## 📧 Contact
+```bash
+cd Medical_Imaging_Project
+python app.py
+```
 
-If you have any question, please email `xintao.wang@outlook.com` or `xintaowang@tencent.com`.
+Open `http://127.0.0.1:5000` in your browser. Upload a grayscale chest X-ray image; the app will display the enhanced result along with PSNR and SSIM scores.
 
-<!---------------------------------- Projects that use Real-ESRGAN --------------------------->
-## 🧩 Projects that use Real-ESRGAN
+> **Note:** The model file `weights/Medical_ESRGAN.pth` must be present inside `Medical_Imaging_Project/weights/`.
 
-If you develop/use Real-ESRGAN in your projects, welcome to let me know.
+### Batch Enhance Images
 
-- NCNN-Android: [RealSR-NCNN-Android](https://github.com/tumuyan/RealSR-NCNN-Android) by [tumuyan](https://github.com/tumuyan)
-- VapourSynth: [vs-realesrgan](https://github.com/HolyWu/vs-realesrgan) by [HolyWu](https://github.com/HolyWu)
-- NCNN: [Real-ESRGAN-ncnn-vulkan](https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan)
+```bash
+# Enhance all images in inputs/ and save to output/
+python inference_realesrgan.py \
+    -n RealESRGAN_x4plus \
+    -i inputs \
+    -o output \
+    --outscale 4
+```
 
-&nbsp;&nbsp;&nbsp;&nbsp;**GUI**
+### Evaluate Noise Robustness
 
-- [Waifu2x-Extension-GUI](https://github.com/AaronFeng753/Waifu2x-Extension-GUI) by [AaronFeng753](https://github.com/AaronFeng753)
-- [Squirrel-RIFE](https://github.com/Justin62628/Squirrel-RIFE) by [Justin62628](https://github.com/Justin62628)
-- [Real-GUI](https://github.com/scifx/Real-GUI) by [scifx](https://github.com/scifx)
-- [Real-ESRGAN_GUI](https://github.com/net2cn/Real-ESRGAN_GUI) by [net2cn](https://github.com/net2cn)
-- [Real-ESRGAN-EGUI](https://github.com/WGzeyu/Real-ESRGAN-EGUI) by [WGzeyu](https://github.com/WGzeyu)
-- [anime_upscaler](https://github.com/shangar21/anime_upscaler) by [shangar21](https://github.com/shangar21)
-- [Upscayl](https://github.com/upscayl/upscayl) by [Nayam Amarshe](https://github.com/NayamAmarshe) and [TGS963](https://github.com/TGS963)
+```bash
+python noise.py
+# Outputs: output/enhanced_noise_<level>.png for each σ
+#          output/Noise_vs_Metrics.png — line plot
+```
 
-## 🤗 Acknowledgement
+### Plot PSNR / SSIM Bar Graphs
 
-Thanks for all the contributors.
+```bash
+python graph.py
+# Reads paired images from Medical_Imaging_Project/uploads/ and enhanced/
+# Displays a bar chart comparing PSNR before/after and SSIM
+```
 
-- [AK391](https://github.com/AK391): Integrate RealESRGAN to [Huggingface Spaces](https://huggingface.co/spaces) with [Gradio](https://github.com/gradio-app/gradio). See [Gradio Web Demo](https://huggingface.co/spaces/akhaliq/Real-ESRGAN).
-- [Asiimoviet](https://github.com/Asiimoviet): Translate the README.md to Chinese (中文).
-- [2ji3150](https://github.com/2ji3150): Thanks for the [detailed and valuable feedbacks/suggestions](https://github.com/xinntao/Real-ESRGAN/issues/131).
-- [Jared-02](https://github.com/Jared-02): Translate the Training.md to Chinese (中文).
+### Single Image Enhancement with Metrics
+
+```bash
+python enhance.py
+# Edit MODEL_PATH, INPUT_PATH, OUTPUT_PATH at the top of the file
+# Prints PSNR and SSIM after enhancement
+```
+
+---
+
+## Training & Fine-Tuning
+
+See [`docs/Training.md`](docs/Training.md) for detailed instructions. YAML config files are in `options/`.
+
+```bash
+# Train from scratch (x4 upscaling)
+python realesrgan/train.py -opt options/train_realesrgan_x4plus.yml
+
+# Fine-tune on paired medical data
+python realesrgan/train.py -opt options/finetune_realesrgan_x4plus_pairdata.yml
+```
+
+Data preparation scripts are in `scripts/`:
+
+```bash
+# Crop images into 480×480 sub-patches
+python scripts/extract_subimages.py
+
+# Generate meta-info files
+python scripts/generate_meta_info.py
+```
+
+---
+
+## Model Weights
+
+| Weight File | Location | Size | Description |
+|-------------|----------|------|-------------|
+| `Medical_ESRGAN.pth` | `weights/` and `Medical_Imaging_Project/weights/` | ~64 MB | Fine-tuned on chest X-ray pairs (4× scale) |
+
+Download pretrained general-purpose models from the [model zoo](docs/model_zoo.md) and place them in the `weights/` folder.
+
+---
+
+## Evaluation Metrics
+
+| Metric | Description |
+|--------|-------------|
+| **PSNR** | Peak Signal-to-Noise Ratio (dB) — higher is better |
+| **SSIM** | Structural Similarity Index — closer to 1.0 is better |
+
+Calculated using `scikit-image` (`skimage.metrics`).
+
+---
+
+## Dependencies
+
+```
+basicsr>=1.4.2
+facexlib>=0.2.5
+gfpgan>=1.3.5
+numpy
+opencv-python
+Pillow
+torch>=1.7
+torchvision
+tqdm
+flask          # for Medical_Imaging_Project web app
+scikit-image   # for PSNR/SSIM computation
+matplotlib     # for noise.py and graph.py plots
+```
+
+---
+
+## License
+
+This project is released under the **BSD-3-Clause License**. See [LICENSE](LICENSE) for details.
+
+Original Real-ESRGAN by [Xintao Wang](https://github.com/xinntao).  
+Medical imaging extension added as a university/research project on X-ray super-resolution.
+#   R e a l - E S R G A N  
+ 
